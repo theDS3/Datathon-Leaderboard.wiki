@@ -153,12 +153,12 @@ After the submissions are closed, the public leaderboard will no longer need to 
 
 3. Delete all environmental variables stores in Secrets Manager:
 
-  ```bash
-  gcloud secrets delete KAGGLE_KEY
-  gcloud secrets delete KAGGLE_USERNAME
-  gcloud secrets delete MONGO_DB
-  gcloud secrets delete MONGO_URI
-  ```
+   ```bash
+   gcloud secrets delete KAGGLE_KEY
+   gcloud secrets delete KAGGLE_USERNAME
+   gcloud secrets delete MONGO_DB
+   gcloud secrets delete MONGO_URI
+   ```
 
 4. Delete the Service Account called: <SERVICE_ACCOUNT_NAME>@<PROJECT_ID>.iam.gserviceaccount.com
    ```bash
