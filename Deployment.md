@@ -2,6 +2,14 @@ To deploy the Docker Image, we will be making use of a Cloud Provider since it i
 
 Before start these steps make sure to create a GCP account, preferably linked to a **DS3 Developer Email**
 
+## MongoDB Atlas
+
+1. Sign in to the DS3 Developers [MongoDB Atlas](https://account.mongodb.com/account/login), and check to see if the `azure-datathon` cluster is active, if it not activate it
+
+2. Go to `Database Access` and edit the user `gcp` password 
+
+3. Autogenerate and Save the password for later use
+
 ## Setup GCP Project
 
 1. Once a GCP Account has been setup, go [here](https://console.cloud.google.com/projectcreate) to Create a Project
