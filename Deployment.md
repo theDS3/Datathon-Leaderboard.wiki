@@ -2,13 +2,15 @@ To deploy the Docker Image, we will be making use of a Cloud Provider since it i
 
 Before start these steps make sure to create a GCP account, preferably linked to a **DS3 Developer Email**
 
+[GCP Price Calculator](https://cloud.google.com/products/calculator-legacy/#id=90a658a4-808f-448f-a909-57fe8805a847)
+
 ## MongoDB Atlas
 
 1. Sign in to the DS3 Developers [MongoDB Atlas](https://account.mongodb.com/account/login), and check to see if the `azure-datathon` cluster is active, if it not activate it
 
 2. Go to `Database Access` and edit the user `gcp` password 
 
-3. Autogenerate and Save the password for later use
+3. Autogenerate and Save the PASSWORD for later use
 
 ## Setup GCP Project
 
@@ -68,12 +70,29 @@ Before we can deploy the Docker Image, we configure secrets to setup the environ
 1. Create secret `KAGGLE_KEY`:
 
    ```bash
-   echo -n <KAGGLE_KEY > | gcloud secrets create KAGGLE_KEY --data-file='-'
+   echo -n <KAGGLE_KEY> | gcloud secrets create KAGGLE_KEY --data-file='-'
    ```
 
 2. Create secret `KAGGLE_USERNAME`:
 
+   ```bash
+   echo -n <KAGGLE_USERNAME> | gcloud secrets create KAGGLE_USERNAME --data-file='-'
+   ```
 
+3. Create secret `MONGO_DB`:
+
+
+   ```bash
+   echo -n prod | gcloud secrets create MONGO_DB --data-file='-'
+   ```
+
+4. Create secret `MONGO_URI`:
+
+
+   ```bash
+   echo -n 'mongodb+srv://gcp:<PASSWORD>@azure-datathon.qzzfe1n.mongodb.net/?retryWrites=true&w=majority' | 
+   gcloud secrets create MONGO_URI --data-file='-'
+   ```
 
 ## Google Cloud Run
 
