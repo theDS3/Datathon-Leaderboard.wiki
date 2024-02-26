@@ -65,10 +65,13 @@ Before, you deploy any services it is crucially that you create a GCP Service Ac
 
 Before we can deploy the Docker Image, we configure secrets to setup the environment variables
 
-1. 
-2.
-3. 
+1. Create secret `KAGGLE_KEY`:
 
+   ```bash
+   echo -n <KAGGLE_KEY > | gcloud secrets create KAGGLE_KEY --data-file='-'
+   ```
+
+2. Create secret `KAGGLE_USERNAME`:
 
 
 
