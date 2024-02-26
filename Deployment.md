@@ -59,7 +59,7 @@ Before, you deploy any services it is crucially that you create a GCP Service Ac
 
    ```bash
    gcloud projects add-iam-policy-binding ds3-2025-datathon-leaderboard 
-     --member='serviceAccount:--member=serviceAccount:SERVICE_ACCOUNT_NAME@PROJECT_ID.iam.gserviceaccount.com' 
+     --member='serviceAccount:SERVICE_ACCOUNT_NAME@PROJECT_ID.iam.gserviceaccount.com' 
      --role='roles/run.invoker'
    ```
 
@@ -95,6 +95,21 @@ Before we can deploy the Docker Image, we configure secrets to setup the environ
    ```
 
 ## Google Cloud Run
+
+```bash
+gcloud run deploy leaderboard \
+ --max-instances=1 \
+ --service-account='SERVICE_ACCOUNT_NAME@PROJECT_ID.iam.gserviceaccount.com' \
+ --timeout=300 \
+ --memory=512Mi \
+ --port=8000 \
+ --set-secrets=KAGGLE_KEY=KAGGLE_KEY:latest,KAGGLE_USERNAME=KAGGLE_USERNAME:latest,MONGO_DB=MONGO_DB:latest,MONGO_URI=MONGO_URI:latest \
+ --image='docker.io/devds3/leaderboard:<TAG_NAME>' \
+ --cpu-boost \
+ --allow-unauthenticated \
+ --description='DS3 Datathon Leaderboard Server' \
+ --region='us-central1'
+```
 
 ## Google Cloud Scheduler
 
