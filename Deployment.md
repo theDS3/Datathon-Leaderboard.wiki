@@ -1,18 +1,21 @@
-To deploy the Docker Image, we will be making use of a Cloud Provider since it is free to host services on these platforms. We have previously used Google Cloud to deploy the server, however you should be able to host on other platforms like AWS or Azure and such. Below are the instructions to host on Google Cloud
+To deploy the Docker Image, we will use a Cloud Provider since it is free to host services on these platforms. We have previously used Google Cloud to deploy the server, however, you should be able to host on other platforms like AWS or Azure. Below are the instructions to host on Google Cloud
 
-Before start these steps make sure to create a GCP account, preferably linked to a **DS3 Developer Email** and review the cost on [GCP Price Calculator](https://cloud.google.com/products/calculator-legacy/#id=90a658a4-808f-448f-a909-57fe8805a847)
+**Before you start ensure the following:**
+ - Access to the MongoDB Atlas related to the **DS3 Developer Email**
+ - Created a Google Cloud Platform Account related to the **DS3 Developer Email**
+ - Review the cost on [GCP Price Calculator](https://cloud.google.com/products/calculator-legacy/#id=90a658a4-808f-448f-a909-57fe8805a847)
 
 ## MongoDB Atlas
 
 1. Sign in to the DS3 Developers [MongoDB Atlas](https://account.mongodb.com/account/login), and check to see if the `azure-datathon` cluster is active, if it not activate it
 
-2. Go to `Database Access` and edit the user `gcp` password 
+2. Go to `Database Access` and edit the password for user `gcp` 
 
-3. Autogenerate and Save the PASSWORD for later use
+3. Autogenerate and save the PASSWORD for later use
 
 ## Setup GCP Project
 
-1. Once a GCP Account has been setup, go [here](https://console.cloud.google.com/projectcreate) to Create a Project
+1. Once a GCP Account has been created, go [here](https://console.cloud.google.com/projectcreate) to Create a Project
 
 2. Enter the PROJECT_NAME as: `DS3 Datathon <YEAR> Leaderboard`
 
@@ -22,7 +25,7 @@ Before start these steps make sure to create a GCP account, preferably linked to
 
 5. Navigate over to the Billing and complete the setup there
 
-6. Under setup a Budget and Alert to ensure that an alert is sent if you are billed for resources
+6. Setup a Budget and Alert to ensure that an alert is sent if you are billed for resources
 
 7. Once Billing is setup, navigate to **APIs & Services** to initiate the following services:
    -  Secret Manager API 
@@ -39,7 +42,7 @@ Much of the below guide will make use of the cli, so start here and then proceed
 
 ## Google IAM
 
-Before, you deploy any services it is crucially that you create a GCP Service Account its role is manage the deployment and ensure you are following the Least Privileges Principal.
+Before you deploy any services you must create a GCP Service Account its role is to manage the deployment and ensure you are following the Least Privileges Principle.
 
 1. Create the Service Account with SERVICE_ACCOUNT_NAME as `ds3-leaderboard-runner`
 
@@ -47,7 +50,7 @@ Before, you deploy any services it is crucially that you create a GCP Service Ac
    gcloud iam service-accounts create ds3-leaderboard-runner --display-name "DS3 Leaderboard Runner"
    ```
 
-2. After creating the Service Account, provide it the permission for *Secret Manager Secret Accessor*
+2. After creating the Service Account, provide it with the permission for *Secret Manager Secret Accessor*
 
    ```bash
    gcloud projects add-iam-policy-binding <PROJECT_ID>
@@ -55,7 +58,7 @@ Before, you deploy any services it is crucially that you create a GCP Service Ac
      --role='roles/secretmanager.secretAccessor'
    ```
 
-3. After creating the Service Account, provide it the permission for *Cloud Run Invoker*
+3. After creating the Service Account, provide it with the permission for *Cloud Run Invoker*
 
    ```bash
    gcloud projects add-iam-policy-binding <PROJECT_ID> 
@@ -65,7 +68,7 @@ Before, you deploy any services it is crucially that you create a GCP Service Ac
 
 ## Google Secrets Manager
 
-Before we can deploy the Docker Image, we configure secrets to setup the environment variables
+Before we can deploy the Docker Image, we configure secrets to provide the environment variables during runtime
 
 1. Create secret `KAGGLE_KEY`:
 
@@ -113,9 +116,11 @@ gcloud run deploy leaderboard \
 
 ## Google Cloud Scheduler
 
-To be able to constenntly update the leaderboard
+To be able to constantly update the leaderboard, we make use of a service called Cloud Scheduler which send requests to an endpoint every so often
 
-1. Initialize App Engine
+1. Create a CRONTAB will be used as the schedule, we have previously used the [following](https://crontab.guru/#*/1_*_14-20_FEB_*) here
+
+2. Initialize App Engine
 
    ```bash
    gcloud app create --region='us/central1'
@@ -125,7 +130,7 @@ To be able to constenntly update the leaderboard
 
    ```
    gcloud scheduler jobs create http leaderboard-requester \
-    --schedule='*/1 * 26-27 FEB *' \
+    --schedule='<CRONTAB>' \
     --uri=<URL>/public \
     --attempt-deadline='3m' \
     --description='Sends POST request to leaderboard server' \
