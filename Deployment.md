@@ -165,4 +165,7 @@ After the submissions are closed, the public leaderboard will no longer need to 
    gcloud iam service-accounts delete <SERVICE_ACCOUNT_NAME>@<PROJECT_ID>.iam.gserviceaccount.com
    ```
 
-
+5. Delete the Project with PROJECT_ID
+   ```bash
+   gcloud projects delete PROJECT_ID
+   ```
