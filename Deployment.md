@@ -1,12 +1,68 @@
-To deploy the Docker Image, we will be making use of a Cloud Provider since it is free to host on services on these platforms. We have previously used Google CLoud to deploy the server, however you should be able to host on other platforms like AWS or Azure and such. Below are the instructions to host on Google Cloud
+To deploy the Docker Image, we will be making use of a Cloud Provider since it is free to host services on these platforms. We have previously used Google Cloud to deploy the server, however you should be able to host on other platforms like AWS or Azure and such. Below are the instructions to host on Google Cloud
+
+Before start these steps make sure to create a GCP account, preferably linked to a **DS3 Developer Email**
+
+## Setup GCP Project
+
+1. Once a GCP Account has been setup, go [here](https://console.cloud.google.com/projectcreate) to Create a Project
+
+2. Enter the Project Name as: `DS3 Datathon <YEAR> Leaderboard`
+
+3. Create the Project, and wait for the resources to be provisioned
+
+4. Navigate over to the Billing and complete the setup there
+
+5. Under setup a Budget and Alert to ensure that an alert is sent if you are billed for resources
+
+6. Once Billing is setup, navigate to **APIs & Services** to initiate the following services:
+   -  Secret Manager API 
+   -  Cloud Run API
+   -  Cloud Scheduler API
 
 ## gcloud cli
 
-## Billing
+Much of the below guide will make use of the cli, so start here and then proceed:
+
+1. Follow the step-by-step quick start guide on the official [docs](https://cloud.google.com/sdk/docs/install-sdk) to install `gcloud` SDK
+
+2. After running `gcloud init`, select the above project from the list
 
 ## Google IAM
 
+Before, you deploy any services it is crucially that you create a GCP Service Account its role is manage the deployment and ensure you are following the Least Privileges Principal.
+
+1. Create the Service Account called: `DS3 Leaderboard Runner`
+
+   ```bash
+   gcloud iam service-accounts create ds3-leaderboard-runner --display-name "DS3 Leaderboard Runner"
+   ```
+
+2. After creating the Service Account, provide it the permission for *Secret Manager Secret Accessor*
+
+   ```bash
+   gcloud projects add-iam-policy-binding ds3-2025-datathon-leaderboard 
+     --member='serviceAccount:--member=serviceAccount:SERVICE_ACCOUNT_NAME@PROJECT_ID.iam.gserviceaccount.com' 
+     --role='roles/secretmanager.secretAccessor'
+   ```
+
+3. After creating the Service Account, provide it the permission for *Cloud Run Invoker*
+
+   ```bash
+   gcloud projects add-iam-policy-binding ds3-2025-datathon-leaderboard 
+     --member='serviceAccount:--member=serviceAccount:SERVICE_ACCOUNT_NAME@PROJECT_ID.iam.gserviceaccount.com' 
+     --role='roles/run.invoker'
+   ```
+
 ## Google Secrets Manager
+
+Before we can deploy the Docker Image, we configure secrets to setup the environment variables
+
+1. 
+2.
+3. 
+
+
+
 
 ## Google Cloud Run
 
