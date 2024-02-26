@@ -1,8 +1,6 @@
 To deploy the Docker Image, we will be making use of a Cloud Provider since it is free to host services on these platforms. We have previously used Google Cloud to deploy the server, however you should be able to host on other platforms like AWS or Azure and such. Below are the instructions to host on Google Cloud
 
-Before start these steps make sure to create a GCP account, preferably linked to a **DS3 Developer Email**
-
-[GCP Price Calculator](https://cloud.google.com/products/calculator-legacy/#id=90a658a4-808f-448f-a909-57fe8805a847)
+Before start these steps make sure to create a GCP account, preferably linked to a **DS3 Developer Email** and review the cost on [GCP Price Calculator](https://cloud.google.com/products/calculator-legacy/#id=90a658a4-808f-448f-a909-57fe8805a847)
 
 ## MongoDB Atlas
 
@@ -16,15 +14,17 @@ Before start these steps make sure to create a GCP account, preferably linked to
 
 1. Once a GCP Account has been setup, go [here](https://console.cloud.google.com/projectcreate) to Create a Project
 
-2. Enter the Project Name as: `DS3 Datathon <YEAR> Leaderboard`
+2. Enter the PROJECT_NAME as: `DS3 Datathon <YEAR> Leaderboard`
 
-3. Create the Project, and wait for the resources to be provisioned
+3. Enter the PROJECT_ID as: `ds3-datathon-<YEAR>-leaderboard`
 
-4. Navigate over to the Billing and complete the setup there
+4. Create the Project, and wait for the resources to be provisioned
 
-5. Under setup a Budget and Alert to ensure that an alert is sent if you are billed for resources
+5. Navigate over to the Billing and complete the setup there
 
-6. Once Billing is setup, navigate to **APIs & Services** to initiate the following services:
+6. Under setup a Budget and Alert to ensure that an alert is sent if you are billed for resources
+
+7. Once Billing is setup, navigate to **APIs & Services** to initiate the following services:
    -  Secret Manager API 
    -  Cloud Run API
    -  Cloud Scheduler API
@@ -41,7 +41,7 @@ Much of the below guide will make use of the cli, so start here and then proceed
 
 Before, you deploy any services it is crucially that you create a GCP Service Account its role is manage the deployment and ensure you are following the Least Privileges Principal.
 
-1. Create the Service Account called: `DS3 Leaderboard Runner`
+1. Create the Service Account with SERVICE_ACCOUNT_NAME as `ds3-leaderboard-runner`
 
    ```bash
    gcloud iam service-accounts create ds3-leaderboard-runner --display-name "DS3 Leaderboard Runner"
@@ -50,15 +50,15 @@ Before, you deploy any services it is crucially that you create a GCP Service Ac
 2. After creating the Service Account, provide it the permission for *Secret Manager Secret Accessor*
 
    ```bash
-   gcloud projects add-iam-policy-binding ds3-2025-datathon-leaderboard 
-     --member='serviceAccount:--member=serviceAccount:SERVICE_ACCOUNT_NAME@PROJECT_ID.iam.gserviceaccount.com' 
+   gcloud projects add-iam-policy-binding <PROJECT_ID>
+     --member='serviceAccount:<SERVICE_ACCOUNT_NAME>@<PROJECT_ID>.iam.gserviceaccount.com' 
      --role='roles/secretmanager.secretAccessor'
    ```
 
 3. After creating the Service Account, provide it the permission for *Cloud Run Invoker*
 
    ```bash
-   gcloud projects add-iam-policy-binding ds3-2025-datathon-leaderboard 
+   gcloud projects add-iam-policy-binding <PROJECT_ID> 
      --member='serviceAccount:SERVICE_ACCOUNT_NAME@PROJECT_ID.iam.gserviceaccount.com' 
      --role='roles/run.invoker'
    ```
@@ -81,13 +81,11 @@ Before we can deploy the Docker Image, we configure secrets to setup the environ
 
 3. Create secret `MONGO_DB`:
 
-
    ```bash
    echo -n prod | gcloud secrets create MONGO_DB --data-file='-'
    ```
 
 4. Create secret `MONGO_URI`:
-
 
    ```bash
    echo -n 'mongodb+srv://gcp:<PASSWORD>@azure-datathon.qzzfe1n.mongodb.net/?retryWrites=true&w=majority' | 
@@ -96,10 +94,12 @@ Before we can deploy the Docker Image, we configure secrets to setup the environ
 
 ## Google Cloud Run
 
+Run the following command below to create an instance of the Leaderboard and store the URL for the next step
+
 ```bash
 gcloud run deploy leaderboard \
  --max-instances=1 \
- --service-account='SERVICE_ACCOUNT_NAME@PROJECT_ID.iam.gserviceaccount.com' \
+ --service-account='<SERVICE_ACCOUNT_NAME>@<PROJECT_ID>.iam.gserviceaccount.com' \
  --timeout=300 \
  --memory=512Mi \
  --port=8000 \
@@ -107,9 +107,51 @@ gcloud run deploy leaderboard \
  --image='docker.io/devds3/leaderboard:<TAG_NAME>' \
  --cpu-boost \
  --allow-unauthenticated \
- --description='DS3 Datathon Leaderboard Server' \
+ --description='Updates the Datathon Public Leaderboard' \
  --region='us-central1'
 ```
 
 ## Google Cloud Scheduler
 
+To be able to constenntly update the leaderboard
+
+1. Initialize App Engine
+
+   ```bash
+   gcloud app create --region='us/central1'
+   ```
+
+2. Create the Cloud Scheduler Job
+
+   ```
+   gcloud scheduler jobs create http leaderboard-requester \
+    --schedule='*/1 * 26-27 FEB *' \
+    --uri=<URL>/public \
+    --attempt-deadline='3m' \
+    --description='Sends POST request to leaderboard server' \
+    --headers=Content-Type=application/json,User-Agent=Google-Cloud-Scheduler \
+    --http-method='post' \
+    --time-zone="EST" \
+    --message-body="{ \"competitions\": [ \"<COMPETITION_ID>\", \"<COMPETITION_ID>\", \"<COMPETITION_ID>\" ] }"
+   ```
+
+## Clean Up
+
+After the submissions are closed, the public leaderboard will no longer need to be updated and thus services can be removed from usage
+
+1. Delete the Cloud Scheduler Job: `leaderboard-requester`
+   
+   ```bash
+   gcloud scheduler jobs delete leaderboard-requester
+   ```
+
+2. Delete the Cloud Run Service: `leaderboard`
+
+   ```bash
+   gcloud run services delete leaderboard --region='us/central1'
+   ```
+
+3. Delete all environmental variables stores in Secrets Manager:
+
+  ```bash
+  gcloud secrets delete KAGGLE_KEY
