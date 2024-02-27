@@ -1,4 +1,5 @@
-## Why ?
+## Why?
+
 When we try to use the official Kaggle API to pull data that is required to compute
 the Public Leaderboard, we encounter the following
 [bug](https://github.com/Kaggle/kaggle-api/issues/513#issuecomment-1874634876).
@@ -31,13 +32,8 @@ the latest version of the API
 5. Move the wheel file from `dist` folder to the `wheels` folder inside
 [Datathon-Leaderboard/wheels](https://github.com/theDS3/Datathon-Leaderboard/tree/main/wheels)
 
-6. Update `kaggle` in [requirements.txt](https://github.com/theDS3/Datathon-Leaderboard/blob/29fa60133147bd99534644b3ff8807e0c1021ce9/requirements.txt#L19)
+6. Push the new wheel to the main branch
 
-    - Update the Raw GitHub Link to the wheel file path **OR**
-    - Run the below command with `VERSION_NUMBER` inserted from the wheel file
+7. Update the `kaggle` line in the [Pipfile](https://github.com/theDS3/Datathon-Leaderboard/blob/df2643d0ebd72aac6c3d5a50eeda248c263c2626/Pipfile#L7) and reinstall the packages
 
-        ```bash
-        sed -i 's/-\([0-9]\.\)\{2\}[0-9]\{1,2\}-/-VERSION_NUMBER-/g' requirements.txt
-        ```
-
-7. Merge new changes to `main` branch
+8. Push the new commits to `main`
