@@ -53,16 +53,16 @@ Before you deploy any services you must create a GCP Service Account its role is
 2. After creating the Service Account, provide it with the permission for *Secret Manager Secret Accessor*
 
    ```bash
-   gcloud projects add-iam-policy-binding <PROJECT_ID>
-     --member='serviceAccount:<SERVICE_ACCOUNT_NAME>@<PROJECT_ID>.iam.gserviceaccount.com' 
+   gcloud projects add-iam-policy-binding ds3-datathon-<YEAR>-leaderboard \
+     --member='serviceAccount:ds3-leaderboard-runner@ds3-datathon-<YEAR>-leaderboard.iam.gserviceaccount.com' \
      --role='roles/secretmanager.secretAccessor'
    ```
 
 3. After creating the Service Account, provide it with the permission for *Cloud Run Invoker*
 
    ```bash
-   gcloud projects add-iam-policy-binding <PROJECT_ID> 
-     --member='serviceAccount:SERVICE_ACCOUNT_NAME@PROJECT_ID.iam.gserviceaccount.com' 
+   gcloud projects add-iam-policy-binding ds3-datathon-<YEAR>-leaderboard \
+     --member='serviceAccount:ds3-leaderboard-runner@ds3-datathon-<YEAR>-leaderboard.iam.gserviceaccount.com' \
      --role='roles/run.invoker'
    ```
 
@@ -102,7 +102,7 @@ Run the following command below to create an instance of the Leaderboard and sto
 ```bash
 gcloud run deploy leaderboard \
  --max-instances=1 \
- --service-account='<SERVICE_ACCOUNT_NAME>@<PROJECT_ID>.iam.gserviceaccount.com' \
+ --service-account='ds3-leaderboard-runner@ds3-datathon-<YEAR>-leaderboard.iam.gserviceaccount.com' \
  --timeout=300 \
  --memory=512Mi \
  --port=8000 \
@@ -165,12 +165,12 @@ After the submissions are closed, the public leaderboard will no longer need to 
    gcloud secrets delete MONGO_URI
    ```
 
-4. Delete the Service Account called: <SERVICE_ACCOUNT_NAME>@<PROJECT_ID>.iam.gserviceaccount.com
+4. Delete the Service Account called: ds3-leaderboard-runner@ds3-datathon-<YEAR>-leaderboard.iam.gserviceaccount.com
    ```bash
-   gcloud iam service-accounts delete <SERVICE_ACCOUNT_NAME>@<PROJECT_ID>.iam.gserviceaccount.com
+   gcloud iam service-accounts delete ds3-leaderboard-runner@ds3-datathon-<YEAR>-leaderboard.iam.gserviceaccount.com
    ```
 
-5. Delete the Project with PROJECT_ID
+5. Delete the Project with ds3-datathon-<YEAR>-leaderboard
    ```bash
-   gcloud projects delete PROJECT_ID
+   gcloud projects delete ds3-datathon-<YEAR>-leaderboard
    ```
