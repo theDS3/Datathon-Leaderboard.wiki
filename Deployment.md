@@ -7,7 +7,7 @@ To deploy the Docker Image, we will use a Cloud Provider since it is free to hos
 
 ## MongoDB Atlas
 
-1. Sign in to the DS3 Developers [MongoDB Atlas](https://account.mongodb.com/account/login), and check to see if the `azure-datathon` cluster is active, if it not activate it
+1. Sign in to the DS3 Developers [MongoDB Atlas](https://account.mongodb.com/account/login), and check to see if the `aws-ds3-datathon` cluster is active, if it not activate it
 
 2. Go to `Database Access` and edit the password for user `gcp` 
 
